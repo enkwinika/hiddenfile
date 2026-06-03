@@ -71,6 +71,11 @@ This document serves as the comprehensive source of truth for the **hiddenfile**
 - **Password**: `zGT39YZ*7PzDP!`
 - **Alerts**: The system sends an automatic notification email to `enkwinika@gmail.com` whenever a user opens the home page. It is processed in the background using `HostingEnvironment.QueueBackgroundWorkItem` to prevent thread termination by IIS.
 
+## 8. Source Control & Repository
+- **Remote Origin**: `https://github.com/enkwinika/hiddenfile.git`
+- **Default Branch**: `main`
+- **Git Ignore Policy**: Build artifacts (`bin/`, `obj/`), user settings (`.vs/`, `*.user`), package folders (`packages/`, `node_modules/`), and transient files are ignored. The `Uploads/` folder is ignored except for `Uploads/Web.config` to preserve folder access restrictions.
+
 ## Access Tiers & Limitations
 
 ### 1. Anonymous (Guest)
