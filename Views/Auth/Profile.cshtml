@@ -1,0 +1,95 @@
+@model hiddenfile.Models.ViewModels.ProfileViewModel
+@{
+    ViewBag.Title = "Profile Settings";
+}
+
+<div class="max-w-4xl mx-auto py-16 space-y-10">
+    <div>
+        <h1 class="text-4xl font-black text-white">Profile Settings</h1>
+        <p class="text-gray-400">Update your contact information and manage your account security.</p>
+    </div>
+
+    @if (ViewBag.SuccessMessage != null)
+    {
+        <div class="p-4 bg-green-500/10 border border-green-500/20 text-green-400 rounded-xl text-sm font-medium animate-pulse">
+            @ViewBag.SuccessMessage
+        </div>
+    }
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Sidebar: User Info Badge -->
+        <div class="glass-card p-6 flex flex-col items-center text-center space-y-6 self-start">
+            <div class="w-24 h-24 bg-indigo-500/10 border border-indigo-500/20 rounded-full flex items-center justify-center">
+                <span class="text-3xl font-black text-indigo-400">@((Model.FullName ?? Model.Username).Substring(0, 1).ToUpper())</span>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-lg font-bold text-white">@(Model.FullName ?? "User")</h3>
+                <p class="text-xs text-gray-500">Member since @Model.CreatedAt</p>
+            </div>
+            <div class="px-4 py-1.5 bg-indigo-500/10 border border-indigo-500/20 rounded-full text-indigo-400 text-xs font-bold uppercase tracking-wider">
+                @Model.Tier Tier
+            </div>
+        </div>
+
+        <!-- Form: Update Details -->
+        <div class="md:col-span-2 space-y-8">
+            <div class="glass-card p-8">
+                <h2 class="text-xl font-bold text-white mb-6">Contact Details</h2>
+
+                @using (Html.BeginForm("Profile", "Auth", FormMethod.Post, new { @class = "space-y-6" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "text-red-400 text-sm" })
+
+                    <div class="space-y-2">
+                        <label for="Username" class="block text-sm font-semibold text-gray-300">Username (Email Address)</label>
+                        @Html.TextBoxFor(m => m.Username, new { @class = "input-field w-full", placeholder = "yourname@example.com", type = "email", required = "required" })
+                        @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-red-400 text-xs" })
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="FullName" class="block text-sm font-semibold text-gray-300">Full Name (Name and Surname)</label>
+                        @Html.TextBoxFor(m => m.FullName, new { @class = "input-field w-full", placeholder = "John Doe" })
+                        @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-red-400 text-xs" })
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="PhoneNumber" class="block text-sm font-semibold text-gray-300">Phone Number</label>
+                        @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "input-field w-full", placeholder = "+27 82 123 4567", type = "tel" })
+                        @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-red-400 text-xs" })
+                    </div>
+
+                    <div class="pt-4">
+                        <button type="submit" class="btn-primary w-full py-3 font-semibold shadow-lg shadow-indigo-500/25">Save Changes</button>
+                    </div>
+                }
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="glass-card border border-red-500/20 p-8 space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold text-red-400">Danger Zone</h2>
+                    <p class="text-sm text-gray-500 mt-1">Permanently delete your account and all associated secure shares.</p>
+                </div>
+
+                <div class="p-4 bg-red-500/5 border border-red-500/10 rounded-xl">
+                    <p class="text-xs text-red-400 font-medium">WARNING: This action is entirely permanent. Once deleted, all active shares and secure files will be physically destroyed from our storage servers immediately.</p>
+                </div>
+
+                @using (Html.BeginForm("DeleteAccount", "Auth", FormMethod.Post, new { id = "deleteAccountForm", onsubmit = "return confirm('Are you absolutely sure you want to permanently delete your account?\\n\\nThis will instantly delete your user record and physically destroy ALL your uploaded sharing files. This action cannot be undone.')" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white px-6 py-3.5 rounded-lg text-sm font-bold transition-all duration-200 shadow-lg shadow-red-600/20 cursor-pointer block text-center">
+                        Delete Account Permanently
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDelete() {
+        return confirm("Are you absolutely sure you want to permanently delete your account?\n\nThis will instantly delete your user record and physically destroy ALL your uploaded sharing files. This action cannot be undone.");
+    }
+</script>

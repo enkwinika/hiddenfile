@@ -1,0 +1,86 @@
+@{
+    ViewBag.Title = "Share Created";
+    var shareLink = ViewBag.ShareLink as string;
+    var allowEmail = ViewBag.AllowEmail as bool? ?? false;
+}
+
+<div class="max-w-2xl mx-auto py-20 text-center space-y-10">
+    <div class="w-20 h-20 mx-auto bg-green-500/10 rounded-full flex items-center justify-center border border-green-500/20">
+        <svg class="w-10 h-10 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    </div>
+
+    <h1 class="text-4xl font-black text-white">Link Created!</h1>
+    <p class="text-gray-400 text-lg">Your secure share link is ready. Copy it and send it to your recipient.</p>
+
+    <div class="glass-card p-6">
+        <div class="flex items-center gap-3">
+            <input type="text" id="shareLink" value="@shareLink" class="input-field flex-1 text-sm" readonly />
+            <button onclick="copyLink()" class="btn-primary px-6 py-3 text-sm" id="copyBtn">Copy</button>
+        </div>
+    </div>
+
+    @if (allowEmail)
+    {
+        <div class="glass-card p-6 space-y-4">
+            <h3 class="text-lg font-bold text-white">Email this link</h3>
+            <div class="flex items-center gap-3">
+                <input type="email" id="recipientEmail" class="input-field flex-1" placeholder="recipient@example.com" />
+                <button onclick="emailLink()" class="btn-primary px-6 py-3 text-sm">Send</button>
+            </div>
+        </div>
+    }
+
+    <a href="@Url.Action("Create", "Share")" class="inline-block text-indigo-400 hover:text-indigo-300 font-medium transition-colors">&larr; Create another share</a>
+</div>
+
+<script>
+    function copyLink() {
+        var input = document.getElementById('shareLink');
+        input.select();
+        document.execCommand('copy');
+        var btn = document.getElementById('copyBtn');
+        btn.textContent = 'Copied!';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+    }
+
+    function emailLink() {
+        var email = document.getElementById('recipientEmail').value;
+        var link = document.getElementById('shareLink').value;
+        if (!email) { alert('Please enter an email address.'); return; }
+        
+        var btn = document.querySelector('button[onclick="emailLink()"]');
+        var originalText = btn.textContent;
+        btn.textContent = 'Sending...';
+        btn.disabled = true;
+
+        fetch('@Url.Action("SendEmail", "Share")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: new URLSearchParams({
+                recipientEmail: email,
+                shareLink: link
+            })
+        })
+        .then(function(response) {
+            return response.json();
+        })
+        .then(function(data) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            if (data.success) {
+                alert('Email sent successfully!');
+                document.getElementById('recipientEmail').value = '';
+            } else {
+                alert(data.message || 'Failed to send email.');
+            }
+        })
+        .catch(function(error) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            alert('An error occurred while sending the email.');
+            console.error(error);
+        });
+    }
+</script>

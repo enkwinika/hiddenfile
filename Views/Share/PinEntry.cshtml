@@ -1,0 +1,27 @@
+@model hiddenfile.Models.ViewModels.PinEntryViewModel
+@{
+    ViewBag.Title = "PIN Required";
+}
+
+<div class="max-w-md mx-auto py-20 text-center space-y-8">
+    <div class="w-20 h-20 mx-auto bg-amber-500/10 rounded-full flex items-center justify-center border border-amber-500/20">
+        <svg class="w-10 h-10 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+    </div>
+
+    <h1 class="text-3xl font-black text-white">PIN Required</h1>
+    <p class="text-gray-400">This share is protected. Enter the PIN to continue.</p>
+
+    @using (Html.BeginForm("VerifyPin", "Share", FormMethod.Post, new { @class = "glass-card p-8 space-y-6 text-left" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Token)
+        @Html.ValidationSummary(true, "", new { @class = "text-red-400 text-sm bg-red-400/10 p-3 rounded-lg border border-red-400/20" })
+
+        <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Enter PIN</label>
+            @Html.TextBoxFor(m => m.Pin, new { @class = "input-field text-center text-2xl tracking-[0.5em]", type = "text", inputmode = "numeric", pattern = "[0-9]*", maxlength = "6", placeholder = "****" })
+        </div>
+
+        <button type="submit" class="btn-primary w-full">Unlock</button>
+    }
+</div>

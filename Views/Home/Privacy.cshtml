@@ -1,0 +1,58 @@
+@{
+    ViewBag.Title = "Privacy Policy";
+}
+
+<div class="max-w-4xl mx-auto py-16 space-y-12">
+    <div class="text-center space-y-4">
+        <h1 class="text-5xl font-black text-white">Privacy Policy</h1>
+        <p class="text-gray-400 text-lg">How we protect your data and your anonymity.</p>
+    </div>
+    <br/>
+    <div class="glass-card p-10 space-y-10 leading-relaxed">
+        <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-indigo-400">1. Zero-Knowledge Sharing</h2>
+            <p class="text-gray-300">
+                hiddenfile is designed to be a zero-knowledge platform. For guest users, we do not require names, email addresses, or any personal identification. Your uploads are tied only to a unique, cryptographically secure token.
+            </p>
+        </section>
+
+        <section class="space-y-4 border-t border-white/5 pt-8">
+            <h2 class="text-2xl font-bold text-indigo-400">2. Encryption at Rest</h2>
+            <p class="text-gray-300">
+                Every file uploaded to our servers is encrypted using <strong>AES-256 encryption</strong> before it is written to disk. The decryption keys are managed securely, and for PIN-protected shares, an additional layer of security ensures that even we cannot view the content without the correct PIN.
+            </p>
+        </section>
+
+        <section class="space-y-4 border-t border-white/5 pt-8">
+            <h2 class="text-2xl font-bold text-indigo-400">3. Automatic Purging</h2>
+            <p class="text-gray-300">
+                Data longevity is a security risk. To minimize this, hiddenfile enforces strict expiration policies:
+            </p>
+            <ul class="list-disc list-inside text-gray-400 space-y-2 ml-4">
+                <li><span class="text-white">Guest Shares:</span> Automatically deleted after 12 hours or 1 access.</li>
+                <li><span class="text-white">Registered Shares:</span> Automatically deleted after 24 hours (default) or user-defined limits.</li>
+                <li><span class="text-white">Manual Purge:</span> Once a file is deleted, it is wiped from our storage and cannot be recovered.</li>
+            </ul>
+        </section>
+
+        <section class="space-y-4 border-t border-white/5 pt-8">
+            <h2 class="text-2xl font-bold text-indigo-400">4. Minimal Logging</h2>
+            <p class="text-gray-300">
+                We do not track your IP address, browser fingerprint, or geographic location. We only log technical metadata necessary for the platform's operation, such as file size and expiration timestamps.
+            </p>
+        </section>
+
+        <section class="space-y-4 border-t border-white/5 pt-8">
+            <h2 class="text-2xl font-bold text-indigo-400">5. Registered Users</h2>
+            <p class="text-gray-300">
+                For registered users, we only store the username and a secure hash of your password. We do not sell or share this data with any third parties. Your share history is private and visible only to you while you are logged in.
+            </p>
+        </section>
+
+        <div class="bg-indigo-500/10 border border-indigo-500/20 p-6 rounded-2xl text-center">
+            <p class="text-indigo-300 text-sm font-medium">
+                Last Updated: May 16, 2026 &bull; hiddenfile Security Team
+            </p>
+        </div>
+    </div>
+</div>

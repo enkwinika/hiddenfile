@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="100%" height="100%">
+    <defs>
+        <linearGradient id="shieldGradFav" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00f2fe" />
+            <stop offset="100%" stop-color="#0066ff" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Centered 2D Shield Padlock Icon with HF Monogram (50x50) -->
+    <g id="shield-locket-fav">
+        <!-- Padlock Shackle / Loop -->
+        <path d="M17 14V10C17 5.58 20.58 2 25 2C29.42 2 33 5.58 33 10V14" stroke="url(#shieldGradFav)" stroke-width="3" stroke-linecap="round" fill="none" />
+        
+        <!-- Outer Shield Border -->
+        <path d="M11 14C19 14 25 11 25 11C25 11 31 14 39 14C40.5 26 34.5 37 25 44.5C15.5 37 9.5 26 11 14Z" stroke="url(#shieldGradFav)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+        
+        <!-- Stylized Inner HF Monogram -->
+        <!-- Center vertical spine -->
+        <path d="M25 18V38" stroke="url(#shieldGradFav)" stroke-width="3" stroke-linecap="round" fill="none" />
+        <!-- Left vertical line of H (matches shield curve) -->
+        <path d="M17.5 20C17 25.5 17.5 31 20 34.5" stroke="url(#shieldGradFav)" stroke-width="3" stroke-linecap="round" fill="none" />
+        <!-- H crossbar -->
+        <path d="M17.5 28.5H25" stroke="url(#shieldGradFav)" stroke-width="3" stroke-linecap="round" fill="none" />
+        <!-- F top bar (matches top slope) -->
+        <path d="M25 20H32.5" stroke="url(#shieldGradFav)" stroke-width="3" stroke-linecap="round" fill="none" />
+        <!-- F middle bar -->
+        <path d="M25 28.5H30.5" stroke="url(#shieldGradFav)" stroke-width="3" stroke-linecap="round" fill="none" />
+    </g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 50" width="100%" height="100%">
+    <defs>
+        <!-- High-tech cyan to blue flat gradient matching the glow aesthetic -->
+        <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00f2fe" />
+            <stop offset="100%" stop-color="#0066ff" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Clean 2D Shield Padlock Icon with HF Monogram -->
+    <g id="shield-locket">
+        <!-- Padlock Shackle / Loop -->
+        <path d="M19 14V10C19 5.58 22.58 2 27 2C31.42 2 35 5.58 35 10V14" stroke="url(#shieldGrad)" stroke-width="3" stroke-linecap="round" fill="none" />
+        
+        <!-- Outer Shield Border -->
+        <path d="M13 14C21 14 27 11 27 11C27 11 33 14 41 14C42.5 26 36.5 37 27 44.5C17.5 37 11.5 26 13 14Z" stroke="url(#shieldGrad)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+        
+        <!-- Stylized Inner HF Monogram -->
+        <!-- Center vertical spine -->
+        <path d="M27 18V38" stroke="url(#shieldGrad)" stroke-width="3" stroke-linecap="round" fill="none" />
+        <!-- Left vertical line of H (matches shield curve) -->
+        <path d="M19.5 20C19 25.5 19.5 31 22 34.5" stroke="url(#shieldGrad)" stroke-width="3" stroke-linecap="round" fill="none" />
+        <!-- H crossbar -->
+        <path d="M19.5 28.5H27" stroke="url(#shieldGrad)" stroke-width="3" stroke-linecap="round" fill="none" />
+        <!-- F top bar (matches top slope) -->
+        <path d="M27 20H34.5" stroke="url(#shieldGrad)" stroke-width="3" stroke-linecap="round" fill="none" />
+        <!-- F middle bar -->
+        <path d="M27 28.5H32.5" stroke="url(#shieldGrad)" stroke-width="3" stroke-linecap="round" fill="none" />
+    </g>
+    
+    <!-- Perfectly Balanced Typography Aligned next to the Shield -->
+    <text x="52" y="36.5" fill="#ffffff" font-family="'Inter', -apple-system, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.5">HiddenFile</text>
+</svg>

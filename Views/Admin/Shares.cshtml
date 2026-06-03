@@ -1,0 +1,281 @@
+@model IEnumerable<hiddenfile.Models.Entities.Share>
+@{
+    ViewBag.Title = "Shared Links Management";
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    var currentPage = ViewBag.CurrentPage ?? 1;
+    var pageSize = ViewBag.PageSize ?? 50;
+    var totalShares = ViewBag.TotalShares ?? 0;
+    var totalPages = (int)Math.Ceiling((double)totalShares / pageSize);
+
+    var activeShares = ViewBag.ActiveSharesCount ?? 0;
+    var expiredShares = ViewBag.ExpiredSharesCount ?? 0;
+    var revokedShares = ViewBag.RevokedSharesCount ?? 0;
+}
+
+<div class="space-y-8">
+    <div>
+        <h1 class="text-4xl font-bold text-white mb-2">Shared Links</h1>
+        <p class="text-gray-400">Monitor and manage all file and text shares across the platform.</p>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="glass-card p-6 bg-white/5 border border-white/10 rounded-2xl">
+            <div class="text-gray-400 text-sm mb-2">Total Shared Links</div>
+            <div class="text-3xl font-bold text-indigo-400">@totalShares</div>
+        </div>
+
+        <div class="glass-card p-6 bg-white/5 border border-white/10 rounded-2xl">
+            <div class="text-gray-400 text-sm mb-2">Active Shares</div>
+            <div class="text-3xl font-bold text-green-400">@activeShares</div>
+        </div>
+
+        <div class="glass-card p-6 bg-white/5 border border-white/10 rounded-2xl">
+            <div class="text-gray-400 text-sm mb-2">Expired Shares</div>
+            <div class="text-3xl font-bold text-amber-400">@expiredShares</div>
+        </div>
+
+        <div class="glass-card p-6 bg-white/5 border border-white/10 rounded-2xl">
+            <div class="text-gray-400 text-sm mb-2">Revoked Shares</div>
+            <div class="text-3xl font-bold text-red-400">@revokedShares</div>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="glass-card p-6 bg-white/5 border border-white/10 rounded-2xl">
+        <form method="get" action="@Url.Action("Shares", "Admin")" class="flex flex-col md:flex-row gap-4 items-center">
+            <div class="flex-1 w-full relative">
+                <input type="text" name="search" value="@ViewBag.Search" placeholder="Search by username, token, or filename..." class="w-full pl-4 pr-10 py-3 bg-black/20 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 transition-colors text-sm" />
+                @if (!string.IsNullOrEmpty(ViewBag.Search))
+                {
+                    <a href="@Url.Action("Shares", "Admin")" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors" title="Clear Search">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </a>
+                }
+            </div>
+            <button type="submit" class="w-full md:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/10">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                Search
+            </button>
+        </form>
+    </div>
+
+    <!-- Shares Table -->
+    <div class="glass-card overflow-hidden bg-white/5 border border-white/10 rounded-2xl">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead class="border-b border-white/10 bg-white/5">
+                    <tr>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-300">Shared By</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-300">Type & Content</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-300">Created At</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-300">Expires At</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-300">Access</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-300">Status</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-300 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center text-gray-500 italic">
+                                No shared links found in system history.
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var share in Model)
+                    {
+                        <tr class="hover:bg-white/5 transition-colors">
+                            <!-- Shared By -->
+                            <td class="px-6 py-4 text-sm">
+                                @if (share.User != null)
+                                {
+                                    <div class="flex flex-col">
+                                        <span class="text-white font-medium">@share.User.UserName</span>
+                                        <span class="text-xs text-indigo-400 font-semibold uppercase tracking-wider mt-0.5">@share.User.Tier Tier</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-500/10 text-gray-400 border border-gray-500/20">
+                                        Anonymous Guest
+                                    </span>
+                                }
+                            </td>
+
+                            <!-- Type & Content -->
+                            <td class="px-6 py-4 text-sm">
+                                <div class="flex flex-col space-y-1">
+                                    @if (share.Type == hiddenfile.Models.Entities.ShareType.Text)
+                                    {
+                                        <div class="flex items-center gap-1.5 text-indigo-400 font-semibold">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                            <span>Secret Text</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                                            <span>Files (@share.Files.Count)</span>
+                                        </div>
+                                        if (share.Files.Any())
+                                        {
+                                            <div class="text-xs text-gray-400 max-w-xs truncate" title="@string.Join(", ", share.Files.Select(f => f.FileName))">
+                                                @string.Join(", ", share.Files.Select(f => f.FileName))
+                                            </div>
+                                        }
+                                    }
+                                    <span class="inline-block text-gray-500 font-mono text-[10px] select-all truncate max-w-[200px]" title="Token: @share.Token">@share.Token</span>
+                                </div>
+                            </td>
+
+                            <!-- Created At -->
+                            <td class="px-6 py-4 text-sm text-gray-300">
+                                @share.CreatedAt.ToString("MMM dd, yyyy HH:mm")
+                            </td>
+
+                            <!-- Expires At -->
+                            <td class="px-6 py-4 text-sm text-gray-300">
+                                @if (share.ExpiresAt.HasValue)
+                                {
+                                    <span>@share.ExpiresAt.Value.ToString("MMM dd, yyyy HH:mm")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-gray-500">Never</span>
+                                }
+                            </td>
+
+                            <!-- Access -->
+                            <td class="px-6 py-4 text-sm font-mono text-gray-300">
+                                <div class="flex flex-col">
+                                    <span>@share.AccessCount / @(share.AccessLimit?.ToString() ?? "∞")</span>
+                                    <span class="text-[10px] uppercase text-gray-500 font-sans tracking-wider">Views</span>
+                                </div>
+                            </td>
+
+                            <!-- Status -->
+                            <td class="px-6 py-4 text-sm">
+                                @if (share.IsRevoked)
+                                {
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-500/10 text-red-400 border border-red-500/20">
+                                        Revoked
+                                    </span>
+                                }
+                                else if (share.ExpiresAt.HasValue && share.ExpiresAt.Value <= DateTime.UtcNow)
+                                {
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                        Expired
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-green-500/10 text-green-400 border border-green-500/20">
+                                        Active
+                                    </span>
+                                }
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="px-6 py-4 text-sm text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    @if (!share.IsRevoked)
+                                    {
+                                        <button type="button" onclick="confirmRevokeShare('@share.Id', '@share.Token')" class="px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 hover:text-amber-300 transition-colors text-xs font-semibold cursor-pointer relative z-10" title="Revoke Link (invalidate access and remove files)">
+                                            Revoke
+                                        </button>
+                                    }
+                                    <button type="button" onclick="confirmDeleteShare('@share.Id', '@share.Token')" class="px-3 py-1.5 rounded-xl bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 hover:text-red-300 transition-colors text-xs font-semibold cursor-pointer relative z-10" title="Delete Record (permanently remove database entry and files)">
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1)
+    {
+        <div class="flex justify-center gap-2">
+            @if (currentPage > 1)
+            {
+                <a href="@Url.Action("Shares", "Admin", new { page = currentPage - 1, search = ViewBag.Search })" class="px-3 py-2 rounded bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 transition text-sm">
+                    Previous
+                </a>
+            }
+
+            @for (int i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
+            {
+                if (i == currentPage)
+                {
+                    <span class="px-3 py-2 rounded bg-indigo-500/40 text-indigo-400 text-sm font-semibold">@i</span>
+                }
+                else
+                {
+                    <a href="@Url.Action("Shares", "Admin", new { page = i, search = ViewBag.Search })" class="px-3 py-2 rounded bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 transition text-sm">
+                        @i
+                    </a>
+                }
+            }
+
+            @if (currentPage < totalPages)
+            {
+                <a href="@Url.Action("Shares", "Admin", new { page = currentPage + 1, search = ViewBag.Search })" class="px-3 py-2 rounded bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 transition text-sm">
+                    Next
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@Html.AntiForgeryToken()
+
+@section scripts {
+    <script type="text/javascript">
+        function confirmRevokeShare(shareId, tokenText) {
+            if (!confirm('Are you sure you want to revoke share token ' + tokenText + '? The files/data will be permanently inaccessible.')) return;
+
+            var verificationToken = $('input[name="__RequestVerificationToken"]').val();
+
+            $.post('@Url.Action("RevokeShare", "Admin")', { 
+                id: shareId,
+                __RequestVerificationToken: verificationToken
+            }, function (data) {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            }).fail(function() {
+                alert('Request failed. Check authentication status or connection.');
+            });
+        }
+
+        function confirmDeleteShare(shareId, tokenText) {
+            if (!confirm('Are you sure you want to PERMANENTLY DELETE share record ' + tokenText + '? This will permanently remove the database record and delete any files from the disk. This action CANNOT be undone!')) return;
+
+            var verificationToken = $('input[name="__RequestVerificationToken"]').val();
+
+            $.post('@Url.Action("DeleteShare", "Admin")', { 
+                id: shareId,
+                __RequestVerificationToken: verificationToken
+            }, function (data) {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            }).fail(function() {
+                alert('Request failed. Check authentication status or connection.');
+            });
+        }
+    </script>
+}

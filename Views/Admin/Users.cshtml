@@ -1,0 +1,174 @@
+@model IEnumerable<hiddenfile.Models.Entities.ApplicationUser>
+@{
+    ViewBag.Title = "User Management";
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    var currentPage = ViewBag.CurrentPage ?? 1;
+    var pageSize = ViewBag.PageSize ?? 50;
+    var totalUsers = ViewBag.TotalUsers ?? 0;
+    var totalPages = (int)Math.Ceiling((double)totalUsers / pageSize);
+}
+
+<div class="space-y-6">
+    <div>
+        <h1 class="text-4xl font-bold text-white mb-2">User Management</h1>
+        <p class="text-gray-400">View and manage user accounts (Total: @totalUsers)</p>
+    </div>
+
+    <!-- Users Table -->
+    <div class="glass-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="border-b border-white/10 bg-white/5">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-300">Username</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-300">Tier</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-300">Status</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-300">Created</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-300">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    @if (Model.Count() == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-gray-400">
+                                No users found
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var user in Model)
+                    {
+                        <tr class="hover:bg-white/5 transition">
+                            <td class="px-6 py-4 text-sm text-white">@user.UserName</td>
+                            <td class="px-6 py-4 text-sm">
+                                <span class="px-2 py-1 rounded text-xs font-medium
+                                    @if (user.Tier == hiddenfile.Models.Entities.UserTier.Paid)
+                                    {
+                                        @:bg-purple-500/20 text-purple-400
+                                    }
+                                    else if (user.Tier == hiddenfile.Models.Entities.UserTier.Premium)
+                                    {
+                                        @:bg-indigo-500/20 text-indigo-400
+                                    }
+                                    else
+                                    {
+                                        @:bg-gray-500/20 text-gray-400
+                                    }
+                                ">
+                                    @user.Tier
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-sm">
+                                @if (user.IsBlocked)
+                                {
+                                    <span class="px-2 py-1 rounded text-xs font-medium bg-red-500/20 text-red-400">
+                                        Blocked
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="px-2 py-1 rounded text-xs font-medium bg-green-500/20 text-green-400">
+                                        Active
+                                    </span>
+                                }
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-400">
+                                @user.CreatedAt.ToString("MMM dd, yyyy")
+                            </td>
+                            <td class="px-6 py-4 text-sm space-x-2">
+                                @if (user.IsBlocked)
+                                {
+                                    <button type="button" onclick="confirmUnblockUser('@user.Id')" class="px-3 py-1 rounded bg-green-500/20 text-green-400 hover:bg-green-500/30 transition text-xs cursor-pointer relative z-10">
+                                        Unblock
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="button" onclick="confirmBlockUser('@user.Id')" class="px-3 py-1 rounded bg-red-500/20 text-red-400 hover:bg-red-500/30 transition text-xs cursor-pointer relative z-10">
+                                        Block
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1)
+    {
+        <div class="flex justify-center gap-2">
+            @if (currentPage > 1)
+            {
+                <a href="@Url.Action("Users", "Admin", new { page = currentPage - 1 })" class="px-3 py-2 rounded bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 transition text-sm">
+                    Previous
+                </a>
+            }
+
+            @for (int i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
+            {
+                if (i == currentPage)
+                {
+                    <span class="px-3 py-2 rounded bg-indigo-500/40 text-indigo-400 text-sm font-semibold">@i</span>
+                }
+                else
+                {
+                    <a href="@Url.Action("Users", "Admin", new { page = i })" class="px-3 py-2 rounded bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 transition text-sm">
+                        @i
+                    </a>
+                }
+            }
+
+            @if (currentPage < totalPages)
+            {
+                <a href="@Url.Action("Users", "Admin", new { page = currentPage + 1 })" class="px-3 py-2 rounded bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 transition text-sm">
+                    Next
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@Html.AntiForgeryToken()
+
+@section scripts {
+    <script type="text/javascript">
+        function confirmBlockUser(userId) {
+            if (!confirm('Are you sure you want to block this user? Their active shares will be revoked.')) return;
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.post('@Url.Action("BlockUser", "Admin")', { 
+                id: userId,
+                __RequestVerificationToken: token
+            }, function (data) {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            });
+        }
+
+        function confirmUnblockUser(userId) {
+            if (!confirm('Are you sure you want to unblock this user?')) return;
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.post('@Url.Action("UnblockUser", "Admin")', { 
+                id: userId,
+                __RequestVerificationToken: token
+            }, function (data) {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            });
+        }
+    </script>
+}

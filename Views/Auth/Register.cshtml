@@ -1,0 +1,58 @@
+@model hiddenfile.Models.ViewModels.RegisterViewModel
+@{
+    ViewBag.Title = "Create Account";
+}
+
+<div class="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8 glass-card p-8 md:p-10">
+        <div>
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-white">
+                Join hiddenfile
+            </h2>
+            <p class="mt-2 text-center text-sm text-gray-400">
+                Already have an account?
+                <a href="@Url.Action("Login", "Auth")" class="relative z-50 font-medium text-indigo-400 hover:text-indigo-300 transition-colors">Sign in here</a>
+            </p>
+        </div>
+        
+        @using (Html.BeginForm("Register", "Auth", FormMethod.Post, new { @class = "mt-8 space-y-6", role = "form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-red-400 text-sm bg-red-400/10 p-3 rounded-lg border border-red-400/20" })
+            
+            <div class="space-y-4">
+                <div>
+                    @Html.LabelFor(m => m.Username, new { @class = "block text-sm font-medium text-gray-300 mb-1" })
+                    @Html.TextBoxFor(m => m.Username, new { @class = "input-field", placeholder = "Choose a username" })
+                    @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-xs text-red-400 mt-1" })
+                    <p class="mt-1 text-[10px] text-gray-500 italic">No email required. Choose something memorable.</p>
+                </div>
+                <div>
+                    @Html.LabelFor(m => m.Password, new { @class = "block text-sm font-medium text-gray-300 mb-1" })
+                    @Html.PasswordFor(m => m.Password, new { @class = "input-field", placeholder = "Password" })
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-xs text-red-400 mt-1" })
+                </div>
+                <div>
+                    @Html.LabelFor(m => m.ConfirmPassword, new { @class = "block text-sm font-medium text-gray-300 mb-1" })
+                    @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "input-field", placeholder = "Confirm Password" })
+                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-xs text-red-400 mt-1" })
+                </div>
+            </div>
+
+            <div>
+                <button type="submit" class="btn-primary w-full group relative">
+                    <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                        <svg class="h-5 w-5 text-indigo-300 group-hover:text-indigo-200 transition-colors" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
+                        </svg>
+                    </span>
+                    Create account
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

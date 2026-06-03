@@ -1,0 +1,137 @@
+@model hiddenfile.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+}
+
+<div class="space-y-8">
+    <div>
+        <h1 class="text-4xl font-bold text-white mb-2">Dashboard</h1>
+        <p class="text-gray-400">System administration and monitoring</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="glass-card p-6">
+            <div class="text-gray-400 text-sm mb-2">Total Users</div>
+            <div class="text-3xl font-bold text-indigo-400">@Model.TotalUsers</div>
+        </div>
+
+        <div class="glass-card p-6">
+            <div class="text-gray-400 text-sm mb-2">Total Shares</div>
+            <div class="text-3xl font-bold text-indigo-400">@Model.TotalShares</div>
+        </div>
+
+        <div class="glass-card p-6">
+            <div class="text-gray-400 text-sm mb-2">Active Shares</div>
+            <div class="text-3xl font-bold text-green-400">@Model.ActiveShares</div>
+        </div>
+
+        <div class="glass-card p-6">
+            <div class="text-gray-400 text-sm mb-2">Expired Shares</div>
+            <div class="text-3xl font-bold text-amber-400">@Model.ExpiredShares</div>
+        </div>
+
+        <div class="glass-card p-6">
+            <div class="text-gray-400 text-sm mb-2">Blocked Users</div>
+            <div class="text-3xl font-bold text-red-400">@Model.BlockedUsers</div>
+        </div>
+    </div>
+
+    <!-- Actions Panel -->
+    <div class="glass-card p-6">
+        <h2 class="text-xl font-bold text-white mb-4">Administrative Actions</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Cleanup Button -->
+            <div>
+                <h3 class="text-sm font-semibold text-gray-300 mb-2">Database Cleanup</h3>
+                <p class="text-xs text-gray-400 mb-3">Remove expired shares and clean up database</p>
+                <button onclick="runCleanup()" class="btn-primary w-full text-sm">
+                    Run Cleanup Now
+                </button>
+                <div id="cleanup-status" class="mt-2 text-xs text-gray-400 hidden"></div>
+            </div>
+
+            <!-- Migration Button -->
+            <div>
+                <h3 class="text-sm font-semibold text-gray-300 mb-2">Database Migration</h3>
+                <p class="text-xs text-gray-400 mb-3">Apply pending database schema changes</p>
+                <button onclick="runMigration()" class="btn-primary w-full text-sm">
+                    Run Migration
+                </button>
+                <div id="migration-status" class="mt-2 text-xs text-gray-400 hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="glass-card p-6">
+        <h2 class="text-xl font-bold text-white mb-4">Quick Navigation</h2>
+        <div class="space-y-2">
+            <a href="@Url.Action("Users", "Admin")" class="block px-4 py-2 rounded bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 transition">
+                View All Users
+            </a>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section scripts {
+    <script type="text/javascript">
+        function runCleanup() {
+            var statusDiv = document.getElementById('cleanup-status');
+            statusDiv.textContent = 'Running cleanup...';
+            statusDiv.classList.remove('hidden');
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.post('@Url.Action("Cleanup", "Admin")', {
+                __RequestVerificationToken: token
+            }, function (data) {
+                if (data.success) {
+                    statusDiv.textContent = data.message;
+                    statusDiv.classList.add('text-green-400');
+                    statusDiv.classList.remove('text-gray-400');
+                } else {
+                    statusDiv.textContent = data.message;
+                    statusDiv.classList.add('text-red-400');
+                    statusDiv.classList.remove('text-gray-400');
+                }
+                setTimeout(function () { statusDiv.classList.add('hidden'); }, 5000);
+            }).fail(function () {
+                statusDiv.textContent = 'Request failed';
+                statusDiv.classList.add('text-red-400');
+            });
+        }
+
+        function runMigration() {
+            if (!confirm('Run database migration? This applies schema changes to the database.')) return;
+
+            var statusDiv = document.getElementById('migration-status');
+            statusDiv.textContent = 'Running migration...';
+            statusDiv.classList.remove('hidden');
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.post('@Url.Action("MigratePost", "Admin")', {
+                __RequestVerificationToken: token
+            }, function (data) {
+                if (data.success) {
+                    statusDiv.textContent = data.message;
+                    statusDiv.classList.add('text-green-400');
+                    statusDiv.classList.remove('text-gray-400');
+                } else {
+                    statusDiv.textContent = data.message;
+                    statusDiv.classList.add('text-red-400');
+                    statusDiv.classList.remove('text-gray-400');
+                }
+                setTimeout(function () { statusDiv.classList.add('hidden'); }, 8000);
+            }).fail(function () {
+                statusDiv.textContent = 'Request failed';
+                statusDiv.classList.add('text-red-400');
+            });
+        }
+    </script>
+}

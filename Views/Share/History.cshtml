@@ -1,0 +1,137 @@
+@model IEnumerable<hiddenfile.Models.Entities.Share>
+@{
+    ViewBag.Title = "Share History";
+}
+
+<div class="max-w-6xl mx-auto py-16 space-y-10">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-4xl font-black text-white">Your History</h1>
+            <p class="text-gray-400">Manage your secure shares and track activity.</p>
+        </div>
+        <div class="px-4 py-2 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-indigo-400 text-xs font-bold uppercase tracking-widest">
+            Paid Tier
+        </div>
+    </div>
+
+    <div class="glass-card overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-white/5 border-b border-white/10">
+                    <th class="px-6 py-4 text-sm font-bold text-gray-300">Share Info</th>
+                    <th class="px-6 py-4 text-sm font-bold text-gray-300">Status</th>
+                    <th class="px-6 py-4 text-sm font-bold text-gray-300 text-right">Access</th>
+                    <th class="px-6 py-4 text-sm font-bold text-gray-300 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                @foreach (var share in Model)
+                {
+                    <tr class="hover:bg-white/5 transition-colors">
+                        <td class="px-6 py-6">
+                            <div class="flex flex-col space-y-1">
+                                <span class="text-white font-medium">@(share.Type == hiddenfile.Models.Entities.ShareType.Text ? "Secret Text" : $"{share.Files.Count} File(s)")</span>
+                                <span class="text-gray-500 text-xs">Created @share.CreatedAt.ToString("MMM dd, HH:mm")</span>
+                                @if (!share.IsRevoked && share.ExpiresAt > DateTime.UtcNow)
+                                {
+                                    <div class="mt-1">
+                                        <span class="inline-block text-indigo-300 font-mono text-[11px] select-all bg-indigo-500/5 border border-indigo-500/10 px-2.5 py-1 rounded-lg truncate max-w-[240px] md:max-w-xs" title="Double click to select all">@(Request.Url.GetLeftPart(UriPartial.Authority) + Url.Action("Access", "Share", new { token = share.Token }))</span>
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                        <td class="px-6 py-6">
+                            @if (share.IsRevoked)
+                            {
+                                <span class="px-3 py-1 rounded-full bg-red-500/10 text-red-400 text-xs font-bold">Revoked</span>
+                            }
+                            else if (share.ExpiresAt < DateTime.UtcNow)
+                            {
+                                <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-bold">Expired</span>
+                            }
+                            else
+                            {
+                                <span class="px-3 py-1 rounded-full bg-green-500/10 text-green-400 text-xs font-bold">Active</span>
+                            }
+                        </td>
+                        <td class="px-6 py-6 text-right">
+                            <div class="flex flex-col">
+                                <span class="text-white font-mono">@share.AccessCount / @(share.AccessLimit?.ToString() ?? "∞")</span>
+                                <span class="text-gray-500 text-[10px] uppercase">Views</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-6 text-right">
+                            <div class="flex items-center justify-end gap-3">
+                                @if (!share.IsRevoked && share.ExpiresAt > DateTime.UtcNow)
+                                {
+                                    <button onclick="copyLink('@share.Token')" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                                        Copy Link
+                                    </button>
+                                    <span class="text-gray-700">|</span>
+                                }
+                                <a href="@Url.Action("Access", "Share", new { token = share.Token })" class="text-gray-400 hover:text-white text-sm font-medium">Open Portal</a>
+                                @if (!share.IsRevoked)
+                                {
+                                    <span class="text-gray-700">|</span>
+                                    <button onclick="revokeShare('@share.Id')" class="text-red-400 hover:text-red-300 text-sm font-medium">Revoke</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="px-6 py-20 text-center text-gray-500 italic">
+                            No shares found in your history.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+<script>
+    function copyLink(token) {
+        const baseUrl = window.location.origin;
+        const fullUrl = `${baseUrl}/Share/Access?token=${token}`;
+        const btn = event.currentTarget;
+        const originalText = btn.innerHTML;
+        
+        navigator.clipboard.writeText(fullUrl).then(() => {
+            btn.innerHTML = '<span class="text-green-400">Copied!</span>';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+            }, 2000);
+        });
+    }
+
+    async function revokeShare(id) {
+        if (confirm('Are you sure you want to revoke this share? This will immediately delete the files from our servers.')) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            
+            try {
+                const response = await fetch('@Url.Action("Revoke", "Share")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `id=${id}&__RequestVerificationToken=${encodeURIComponent(token)}`
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                alert('Network error while revoking share.');
+            }
+        }
+    }
+</script>
